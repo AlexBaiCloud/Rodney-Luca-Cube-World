@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6df">
+  <meta name="description" content="Learn a 3×3 Rubik's Cube one small win at a time. Beginner guides, advanced drills, animated demos, and playful practice.">
+  <title>Rodney &amp; Luca Cube World · Small twists, big adventures</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="cube.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a href="#" class="brand" aria-label="Rodney &amp; Luca Cube World home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Rodney &amp; Luca<small>Cube World</small></span></a>
+    <nav aria-label="Main navigation">
+      <button class="nav-link active" data-view="learn">Learn</button>
+      <button class="nav-link" data-view="play">Playground</button>
+      <button class="nav-link" data-view="videos">Demo studio</button>
+    </nav>
+    <button id="passport-button" class="passport"><span aria-hidden="true">✦</span> <span id="star-total">0</span> stars <span class="passport-label"> / My passport</span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="tiny-dot"></span> HI, CUBE EXPLORER! 👋</div>
+        <h1>Twist it.<br><span class="rainbow">Solve it!</span><svg viewBox="0 0 310 15" aria-hidden="true"><path d="M4 10 Q150 -2 304 8"/></svg></h1>
+        <p>Watch a move. Try it. Win a star! 🌟</p>
+        <div class="hero-actions"><button id="hero-start" class="primary-button big-button">▶ Let’s play!</button><button id="hero-watch" class="secondary-button big-button">🎬 Watch a demo</button></div>
+      </div>
+      <div class="hero-art"><span class="speech-bubble">You can do it!</span><div id="hero-cartoon" class="hero-cartoon"></div></div>
+    </section>
+
+    <section class="path-bar" aria-label="Choose your learning path">
+      <div class="path-copy"><span class="section-kicker">PICK YOUR TRAIL</span><strong>Who’s playing today?</strong></div>
+      <div class="path-options">
+        <button id="beginner-path" class="path-button selected" aria-pressed="true"><span class="path-symbol" aria-hidden="true">🐣</span><span>I’m new!<small>Never solved a cube</small></span><span class="path-check" aria-hidden="true">✓</span></button>
+        <button id="advanced-path" class="path-button" aria-pressed="false"><span class="path-symbol" aria-hidden="true">🚀</span><span>I can solve!<small>Make me smoother</small></span><span class="path-check" aria-hidden="true">✓</span></button>
+      </div>
+    </section>
+
+    <section id="learn-view" class="view">
+      <section class="journey-panel" aria-labelledby="journey-title">
+        <div class="journey-heading"><div><span class="section-kicker">THE GREAT COLOR EXPEDITION</span><h2 id="journey-title">A whole world of little wins.</h2><p id="journey-intro">Bring the colors back, one friendly mission at a time.</p></div><button id="resume-journey" class="primary-button">Start my expedition →</button></div>
+        <div id="world-map" class="world-map" aria-label="Expedition destinations"></div>
+        <div class="companion-bar"><div><strong>Choose your adventure buddy</strong><small>Same great lessons. Your favorite kind of encouragement.</small></div><div class="companion-options" aria-label="Choose a fictional guide"><button data-buddy="Rodney" aria-pressed="true"><span aria-hidden="true">◕</span> Rodney <small>The brave explorer</small></button><button data-buddy="Luca" aria-pressed="false"><span aria-hidden="true">⚙</span> Luca <small>The clever inventor</small></button></div></div>
+      </section>
+      <div id="journey-story" class="journey-story"><div id="story-cartoon" class="story-cartoon"></div><div class="story-text"><span id="story-location" class="section-kicker"></span><h3 id="story-title"></h3><p id="story-copy"></p><button id="mission-video" class="text-button">Watch this mission’s move demo ↗</button></div></div>
+      <div class="section-heading"><div><span class="section-kicker" id="trail-kicker">THE BEGINNER TRAIL</span><h2 id="trail-title">Your first solve starts here.</h2></div><span class="soft-tag">Small lessons · Real progress</span></div>
+      <div class="learning-layout">
+        <aside class="trail-panel" aria-label="Lesson trail">
+          <div class="trail-top"><strong>Your trail map</strong><span id="trail-count">0 / 8</span></div>
+          <div class="progress-track"><div id="trail-progress"></div></div>
+          <div id="lesson-list"></div>
+          <div class="trail-tip"><span aria-hidden="true">☀</span><p><strong>Go at your own pace.</strong><br>Try 5–10 minutes, then take a little break. Your progress stays here.</p></div>
+        </aside>
+        <article class="lesson-panel">
+          <div class="lesson-head"><span class="lesson-number" id="lesson-number">MISSION 01</span><span class="lesson-time" id="lesson-time">3 MIN · GET TO KNOW YOUR CUBE</span></div>
+          <div class="quest-checklist" aria-label="Mission objectives"><span id="objective-watch">① Discover the moves</span><span id="objective-practice">② Restore the practice cube</span><span id="objective-quiz">③ Crack the tiny riddle</span></div>
+          <div class="lesson-content">
+            <div class="lesson-guide">
+              <h2 id="lesson-title"></h2><p id="lesson-intro" class="lesson-intro"></p>
+              <div class="instruction-mode"><button id="quick-guide" aria-pressed="true">One step at a time</button><button id="full-guide" aria-pressed="false">Full solving guide</button></div>
+              <div class="coach"><span class="coach-avatar" aria-hidden="true">◕</span><div><strong id="coach-label">Rodney’s explorer tip</strong><p id="lesson-tip"></p></div></div>
+              <div id="step-screen" class="step-screen"><span id="step-count" class="section-kicker"></span><p id="step-copy"></p><div class="step-actions"><button id="previous-step" class="secondary-button" aria-label="Previous instruction">←</button><button id="speak-step" class="secondary-button">Read it aloud ♫</button><button id="next-step" class="primary-button">Next step →</button></div><p id="speech-status" class="privacy-note" role="status" aria-live="polite"></p></div>
+              <ol id="lesson-steps" class="instruction-list"></ol>
+              <div class="algorithm-box"><div class="section-kicker">YOUR DEMO MOVES <span id="algorithm-description"></span></div><div id="algorithm" class="move-chips"></div></div>
+              <button id="notation-toggle" class="text-button" aria-expanded="false" aria-controls="notation-help">How do I read these letters? <span aria-hidden="true">↗</span></button>
+              <div id="notation-help" class="notation-help" hidden>
+                <strong>Look straight at the face you’re turning.</strong>
+                <p>R = right, L = left, U = top, D = bottom, F = front, B = back. A letter turns that face clockwise by 90°. An apostrophe (R′) means counterclockwise. A 2 (R2) means a half-turn. Clockwise is always from that face’s viewpoint—not the front of the cube.</p>
+                <p>Centers name the faces. White is opposite yellow, red opposite orange, blue opposite green on our cube. Keep the same grip during an algorithm.</p>
+              </div>
+            </div>
+            <div class="cube-stage">
+              <div class="stage-heading"><span class="live-dot"></span><strong id="stage-label">Watch it click</strong><span class="stage-tag">INTERACTIVE 3D</span></div>
+              <div class="canvas-wrap"><canvas id="cube-canvas" width="900" height="720" tabindex="0" aria-label="Interactive cube. Use move buttons below. Drag to orbit, or use view buttons."></canvas><span class="orbit-hint">Drag to look around · moves keep the same grip</span></div>
+              <div class="orientation-key"><span><i class="white"></i>U · top</span><span><i class="green"></i>F · front</span><span><i class="red"></i>R · right</span></div>
+              <div class="view-controls" aria-label="Cube viewing angles"><button id="view-front">Front view</button><button id="view-back">Back view</button><button id="view-bottom">Bottom view</button><button id="view-net" aria-pressed="false">Flat map</button></div>
+              <div class="demo-controls"><button id="demo-play" class="primary-button"><span aria-hidden="true">▶</span> Play demo</button><button id="demo-step" class="secondary-button">One move →</button><button id="demo-reset" class="icon-button" aria-label="Reset demonstration">↺</button></div>
+              <div class="speed-control"><label for="demo-speed">Demo speed</label><select id="demo-speed"><option value="1600">Extra gentle</option><option value="1000" selected>Easy pace</option><option value="500">Speedy</option></select></div>
+              <p id="demo-status" class="demo-status" role="status" aria-live="polite">Ready when you are.</p>
+              <div class="practice-bar"><span>Seen it? Now make it yours.</span><button id="start-practice" class="text-button">Try this move <span aria-hidden="true">↗</span></button></div>
+              <div id="practice-controls" hidden>
+                <p class="practice-instruction">Fix this practice puzzle to win a star! ⭐</p>
+                <div id="move-buttons" class="turn-controls" aria-label="Turn a cube face"></div>
+                <div class="practice-actions"><button id="undo-move" class="secondary-button">Undo</button><button id="hint-move" class="secondary-button">Hint</button><button id="reset-practice" class="secondary-button">Start over</button></div>
+                <p id="practice-status" role="status" aria-live="polite"></p>
+                <div class="practice-record"><button id="record-practice" class="secondary-button">● Record my practice</button><button id="stop-practice-recording" class="primary-button" hidden>■ Stop & save video</button><p id="practice-record-status" role="status" aria-live="polite"></p></div>
+              </div>
+            </div>
+          </div>
+          <div id="quiz-box" class="quiz-box"><div><span class="section-kicker">A TINY KNOWLEDGE CHECK</span><h3 id="quiz-question"></h3></div><div id="quiz-options" class="quiz-options"></div><p id="quiz-feedback" role="status" aria-live="polite"></p></div>
+          <div id="victory-card" class="victory-card" hidden role="status"><span class="victory-star" aria-hidden="true">★</span><div><span class="section-kicker">A LITTLE WIN WORTH CELEBRATING</span><h3 id="victory-title"></h3><p id="victory-copy"></p></div><div class="victory-actions"><button id="victory-movie" class="primary-button">My milestone movie ▶</button><button id="victory-passport" class="secondary-button">See my collection ↗</button></div></div>
+          <div class="lesson-footer"><p id="completion-status">Watch. Try. Discover.</p><button id="next-lesson" class="primary-button">Next mission →</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="play-view" class="view" hidden>
+      <div class="section-heading"><div><span class="section-kicker">THE PLAYGROUND</span><h2>Pick a story. Save the day! 🦸</h2></div><span class="soft-tag">No timers. Just fun.</span></div>
+      <p class="section-description">Each story is a practice puzzle. Fix the cube to win a story star.</p>
+      <div class="mystery-card"><span class="mystery-icon" aria-hidden="true">?</span><div><span class="section-kicker">SURPRISE ENVELOPE</span><h3>Where will you go next?</h3><p>Open it for a surprise story!</p></div><button id="mystery-quest" class="primary-button">Open surprise 🎁</button></div>
+      <div id="adventure-grid" class="adventure-grid"></div>
+      <div class="free-play-card"><div><span class="section-kicker">FREE PLAY</span><h3>Twist anything! 🌀</h3><p>Turn any side. Undo anytime.</p></div><button id="free-play" class="primary-button">Free play ↗</button></div>
+      <div id="mission-brief" class="mission-brief" hidden><h3 id="mission-title"></h3><p id="mission-story"></p><button id="mission-open" class="primary-button">Let’s practise →</button></div>
+    </section>
+
+    <section id="videos-view" class="view" hidden>
+      <div class="section-heading"><div><span class="section-kicker">THE DEMO STUDIO</span><h2>Watch. Copy. Make a movie! 🎬</h2></div><span class="soft-tag">Pause · Replay · Record</span></div>
+      <div class="studio-grid">
+        <article class="studio-card"><div class="video-art"><span aria-hidden="true">▶</span><small>MOVES · CHEERS · YOUR MOVIES</small></div><h3>Your movie corner</h3><p>Watch move demos, play cartoon cheers, or save your own practice movie. (Movies are silent.)</p><div class="studio-actions"><button id="studio-watch" class="primary-button">Watch this mission ↗</button><button id="record-video" class="secondary-button">Create move video</button><button id="studio-milestone" class="secondary-button">Cartoon encouragement ▶</button></div><p id="record-status" role="status" aria-live="polite"></p><video id="recorded-video" controls playsinline hidden aria-label="Recorded cube demonstration or celebration"></video><a id="download-video" class="text-button" hidden>Download WebM video ↓</a></article>
+        <article class="studio-card"><div class="video-art tutorial-art"><span aria-hidden="true">↗</span><small>WITH A REAL CUBE IN YOUR HANDS</small></div><h3>Full beginner solve</h3><p>J Perm’s 10-minute tutorial on YouTube. Pause after each step and try it! Its last steps use a different order, so follow one guide at a time.</p><a class="primary-button external-link" href="https://www.youtube.com/watch?v=7Ron6MN45LY" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a><p class="privacy-note">Opens another site, which may have ads or cookies. Young explorers: ask a grown-up first. No external video is loaded automatically.</p></article>
+      </div>
+      <div class="watch-tip"><strong>👀 Watch → ⏸ Pause → ✋ Do it!</strong><p>Say each move out loud. Slow is great!</p></div>
+    </section>
+
+    <section class="bottom-note"><span class="mini-cube" aria-hidden="true">▦</span><div><strong>Not a race. A little journey.</strong><p>Wrong turns are part of learning. Undo, take a breath, and try again.</p></div><span class="handwritten">You’ve got this! ✧</span></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#" aria-label="Rodney &amp; Luca Cube World home"><span class="brand-name">Rodney &amp; Luca<small>Cube World</small></span></a><p>A 3×3 learning playground · No account · No tracking · Progress saved on this device</p><button id="reset-progress" class="text-button">Reset progress</button></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="passport-dialog"><button id="close-passport" class="dialog-close" aria-label="Close passport">×</button><span class="section-kicker">YOUR EXPLORER PASSPORT</span><h2>Look how far you’ve come.</h2><p id="passport-summary"></p><h3 class="postcard-heading">Postcards from Cube World</h3><p>Complete a world’s two lesson missions to collect its postcard. Every destination is open to explore.</p><div id="postcard-list" class="postcard-list"></div><div id="badge-list" class="badge-list"></div><p class="privacy-note">Progress belongs to this browser. No sign-in or personal information needed.</p><button id="passport-continue" class="primary-button">Keep exploring →</button></dialog>
+  <dialog id="reset-dialog"><h2>Start a fresh adventure?</h2><p>This removes your stars and lesson progress from this browser. It cannot be undone.</p><div class="studio-actions"><button id="cancel-reset" class="secondary-button">Keep my progress</button><button id="confirm-reset" class="primary-button">Reset progress</button></div></dialog>
+  <dialog id="milestone-dialog" class="milestone-dialog"><button id="close-milestone" class="dialog-close" aria-label="Close milestone movie">×</button><span class="section-kicker">A CARTOON CHEER, JUST FOR YOUR LITTLE WIN</span><div id="milestone-cartoon" class="milestone-cartoon"></div><h2 id="milestone-title"></h2><p id="milestone-copy"></p><p id="milestone-message" class="milestone-message" role="status" aria-live="polite"></p><div class="studio-actions"><button id="replay-milestone" class="secondary-button">Replay the cheer ↺</button><button id="export-milestone" class="primary-button">Create celebration video ↓</button></div><p class="privacy-note">The cartoon is an animation. Create celebration video makes a real silent WebM in the Demo studio. No camera or microphone needed.</p></dialog>
+  <noscript>This interactive learning app needs JavaScript enabled. You can still watch the linked beginner tutorial.</noscript>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+</body>
+</html>
