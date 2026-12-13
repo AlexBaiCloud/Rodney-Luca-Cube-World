@@ -104,7 +104,7 @@
       ctx.fillStyle = "#eef7ff";
       ctx.fillRect(0, 0, w, h);
       if (this.net) { this.drawNet(); this.drawCaption(); return; }
-      const scale = w * .118;
+      const scale = Math.min(w * .118, h * .148) * (this.zoom || 1);
       const project = point => {
         const [x, y, z] = this.transform(point);
         const perspective = 8 / (8 - z);
@@ -113,9 +113,9 @@
       ctx.save();
       ctx.translate(w / 2, h * .79);
       ctx.scale(1, .2);
-      const gradient = ctx.createRadialGradient(0, 0, 10, 0, 0, w * .25);
+      const gradient = ctx.createRadialGradient(0, 0, 10, 0, 0, scale * 2.2);
       gradient.addColorStop(0, "#243b3824"); gradient.addColorStop(1, "#243b3800");
-      ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(0, 0, w * .25, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(0, 0, scale * 2.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       const polygons = this.cube.stickers.map(sticker => {
         const n = sticker.normal;
         const axis = n.findIndex(value => value !== 0);

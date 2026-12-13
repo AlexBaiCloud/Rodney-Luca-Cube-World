@@ -232,6 +232,34 @@ function cartoonMarkup(world) {
     <g fill="#bc813e"><path d="M178 26 l4 9 10 2 -8 6 1 10 -7 -5 -8 5 1 -10 -8 -6 11 -2Z"/><text x="24" y="65" font-size="23">${world.icon}</text><text x="299" y="146" font-size="23">✧</text></g>
   </svg>`;
 }
+const twistBlock = "R' D' R D";
+// Short "one idea" steps. Each has its own demo: [words, moves shown on the cube, optional camera view].
+const quickSteps = {
+  "b-meet": [["Centers never move. They name each side.", "U U'"], ["Hold it: white on top, green in front.", "", "front"], ["R = right side turns up, away from you.", "R"], ["R′ goes back. R2 = two turns.", "R' R2 R'"]],
+  "b-cross": [["Find a white edge. It has 2 colors.", "", "net"], ["Spin the bottom until it’s under its color.", "D"], ["Turn that side twice. Pop! It’s home.", "F2"], ["Do all 4. Sides must match too!", "F2 R2 B2 L2"]],
+  "b-corners": [["White goes on the bottom now.", "", "bottom"], ["Put a white corner above its home.", "U"], ["R U R′ U′… repeat until it fits!", "R U R' U' R U R' U'"], ["Stuck corner? R U R′ U′ pops it out.", "R U R' U'"]],
+  "b-middle": [["Find a top edge with no yellow.", "", "net"], ["Spin the top to match the front color.", "U"], ["Goes right? Watch this!", "U R U' R' U' F' U F"], ["Goes left? Mirror it!", "U' L' U L U F U' F'"]],
+  "b-yellow-cross": [["Look at the top edges only.", "", "front"], ["Do F R U R′ U′ F′.", "F R U R' U' F'"], ["No + yet? Do it again!", "F R U R' U' F' U F R U R' U' F'"]],
+  "b-yellow-edges": [["Spin the top. Count matching sides.", "U U U U"], ["Do R U R′ U R U2 R′.", "R U R' U R U2 R'"], ["Spin the top to line up.", "U"]],
+  "b-corner-places": [["Find a corner with its 3 colors home.", "", "net"], ["Keep it front-right. Do this!", "U R U' L' U R' U' L"], ["Repeat until all corners are home.", "U R U' L' U R' U' L U R U' L' U R' U' L"]],
+  "b-corner-twist": [["Twisted corner goes front-right-top.", "", "front"], ["R′ D′ R D until yellow is up.", `${twistBlock} ${twistBlock}`], ["Next corner: turn ONLY the top.", "U"], ["Messy bottom? Keep going. It fixes itself!", `${twistBlock} ${twistBlock} U ${twistBlock} ${twistBlock} ${twistBlock} ${twistBlock} U'`]],
+  "a-cross": [["Plan first. Turn second.", "", "bottom"], ["Track 2 edges in your head.", "F2 R2"], ["Then all 4!", "F2 R2 B2 L2"]],
+  "a-f2l": [["Find a corner and its edge buddy.", "", "net"], ["Right slot: U R U′ R′", "U R U' R'"], ["Left slot: U′ L′ U L", "U' L' U L"]],
+  "a-oll-edges": [["Look at the top edges only.", "", "front"], ["F R U R′ U′ F′ makes the +.", "F R U R' U' F'"]],
+  "a-sune": [["One yellow corner up, front-left.", "", "front"], ["Sune: R U R′ U R U2 R′", "R U R' U R U2 R'"]],
+  "a-tperm": [["Spot the swap on the right.", "", "net"], ["Part 1: R U R′ U′ R′ F", "R U R' U' R' F"], ["Part 2: R2 U′ R′ U′ R U R′ F′", "R2 U' R' U' R U R' F'"], ["All together: T-perm!", "R U R' U' R' F R2 U' R' U' R U R' F'"]],
+  "a-ua": [["Solved edge at the back.", "", "back"], ["Ua-perm: three edges take a ride!", "R U' R U R U R U' R' U' R2"]]
+};
+// Tips & tricks "video": every chapter starts from a solved, white-on-top cube.
+const tipChapters = [
+  { title: "Hold it right", caption: "White on top. Green in front. Keep this grip!", moves: "", spin: true, hold: 4200 },
+  { title: "R and R′", caption: "R goes up. R′ comes back down.", moves: "R R'", speed: 1000 },
+  { title: "Magic undo", caption: "Oops? Do it backwards, the other way!", moves: "R U F F' U' R'", speed: 800 },
+  { title: "The 6× trick", caption: "R U R′ U′ six times… solved again!", moves: Array(6).fill("R U R' U'").join(" "), speed: 280 },
+  { title: "Flat map", caption: "Lost? The flat map shows all 6 sides.", moves: "R U U' R'", view: "net", speed: 1000 },
+  { title: "Centers are bosses", caption: "Centers never move. Match pieces to them!", moves: "U D' U' D", speed: 850 },
+  { title: "Slow is smooth", caption: "Slow and smooth beats fast and messy!", moves: "R U R' U' U R U' R'", speed: 1300 }
+];
 const STORAGE_KEY = "cubequest-progress-v1";
 let progress = { completed: [], quizzes: [], drills: [], adventures: [], path: "beginner", buddy: "Rodney" };
 let storageWarning = "";
@@ -263,6 +291,7 @@ let recording = false, videoUrl = null, winsThisVisit = 0, toastTimer;
 const watched = new Set();
 let confettiTimer;
 let instructionIndex = 0, visualMode = true, milestone = null, victoryScene = null, milestoneTimers = [];
+let currentDemo = { alg: "" };
 let practiceRecorder = null, practiceStream = null, practiceRecordingTimer;
 let practiceRecording = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -378,6 +407,7 @@ function setView(next, scroll = true) {
   if (recording || practiceRecording) { toast("Stop and save your recording before leaving this view."); return; }
   stopDemo();
   view = next;
+  if (next !== "videos" && tips.playing) pauseTips();
   ["learn", "play", "videos"].forEach(name => {
     $(`${name}-view`).hidden = name !== next;
     document.querySelector(`[data-view="${name}"]`).classList.toggle("active", name === next);
@@ -405,7 +435,7 @@ function renderLesson() {
   $("victory-card").hidden = true;
   instructionIndex = 0; renderInstruction();
   const lesson = currentLesson();
-  sequence = moves(lesson.alg); demoIndex = 0;
+  currentDemo = { alg: lesson.alg }; sequence = moves(lesson.alg); demoIndex = 0;
   $("beginner-path").classList.toggle("selected", path === "beginner");
   $("advanced-path").classList.toggle("selected", path === "advanced");
   $("beginner-path").setAttribute("aria-pressed", path === "beginner");
@@ -491,17 +521,38 @@ function updateControlState() {
   $("next-lesson").disabled = recording || practiceRecording;
   $("record-practice").disabled = recording || busy;
 }
+function applyDemoView(view) {
+  if (view === "net") { renderer.net = true; renderer.draw(); }
+  else if (view === "back") renderer.view(Math.PI - .58, .48);
+  else if (view === "bottom") renderer.view(-.58, -.65);
+  else renderer.view();
+  $("view-net").setAttribute("aria-pressed", String(view === "net"));
+}
 function resetDemo() {
   if (recording || practiceRecording) return;
   stopDemo(); practice = false; freePlay = false; activeAdventure = null; demoIndex = 0; history = [];
+  sequence = moves(currentDemo.alg);
   $("practice-controls").hidden = true;
   $("quiz-box").hidden = false;
   document.querySelector(".practice-bar").hidden = false;
-  $("stage-label").textContent = "Watch it click";
+  $("stage-label").textContent = currentDemo.label || "Watch it click";
   setGrip(currentLesson().top); cube.apply(inverse(sequence));
-  renderer.view(); renderer.caption = ""; $("view-net").setAttribute("aria-pressed", "false"); renderer.draw();
-  renderChips(); $("demo-status").textContent = `Ready! ${sequence.length} move${sequence.length === 1 ? "" : "s"} to watch. Press Play ▶`;
+  renderer.caption = currentDemo.caption || ""; applyDemoView(currentDemo.view);
+  renderChips();
+  $("demo-status").textContent = sequence.length ? `Ready! ${sequence.length} move${sequence.length === 1 ? "" : "s"} to watch. Press Play ▶` : "Look at the cube! 👀 Drag it to look around.";
   updateControlState();
+}
+function showStep(autoplay = true) {
+  if (recording || practiceRecording) { toast("Finish your current recording first."); return; }
+  const [text, alg, view] = quickSteps[currentLesson().id][instructionIndex];
+  currentDemo = { alg, view, caption: text, label: `Step ${instructionIndex + 1} demo` };
+  resetDemo();
+  if (autoplay && sequence.length) playDemo();
+  const canvas = $("cube-canvas");
+  if (typeof canvas.getBoundingClientRect === "function") {
+    const box = canvas.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) canvas.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "center" });
+  }
 }
 async function animatedTurn(move, duration, token) {
   const parsed = CubeEngine.parse(move), start = performance.now();
@@ -554,7 +605,7 @@ async function playDemo() {
 function startPractice(adventure = null, sandbox = false) {
   if (recording) return;
   stopDemo(); practice = true; freePlay = sandbox; activeAdventure = adventure; history = [];
-  practiceSequence = adventure ? moves(adventure.alg) : [...sequence];
+  practiceSequence = adventure ? moves(adventure.alg) : moves(currentLesson().alg);
   setGrip(adventure ? adventure.top : currentLesson().top);
   if (!sandbox) cube.apply(inverse(practiceSequence));
   renderer.caption = ""; renderer.view(); $("view-net").setAttribute("aria-pressed", "false");
@@ -666,14 +717,19 @@ function showPassport() {
   $("passport-dialog").showModal();
 }
 function renderInstruction() {
+  const quick = quickSteps[currentLesson().id];
   document.body.classList.toggle("visual-mode", visualMode);
   $("quick-guide").setAttribute("aria-pressed", visualMode);
   $("full-guide").setAttribute("aria-pressed", !visualMode);
   $("step-screen").hidden = !visualMode;
-  $("step-count").textContent = `STEP ${instructionIndex + 1} OF ${currentLesson().steps.length} · TRY ONE LITTLE THING`;
-  $("step-copy").textContent = currentLesson().steps[instructionIndex];
+  $("step-count").textContent = `STEP ${instructionIndex + 1} OF ${quick.length}`;
+  $("step-copy").textContent = quick[instructionIndex][0];
+  $("step-dots").replaceChildren(...quick.map((_, i) => {
+    const dot = document.createElement("span"); dot.className = `step-dot${i < instructionIndex ? " done" : i === instructionIndex ? " now" : ""}`; return dot;
+  }));
   $("previous-step").disabled = instructionIndex === 0;
-  $("next-step").disabled = instructionIndex === currentLesson().steps.length - 1;
+  $("next-step").disabled = instructionIndex === quick.length - 1;
+  $("show-step").textContent = quick[instructionIndex][1] ? "▶ Show me" : "👀 Show me";
   $("speech-status").textContent = "";
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
@@ -684,7 +740,7 @@ function speakInstruction() {
   const voice = window.speechSynthesis.getVoices().find(v => v.localService && /^en(?:-|_|$)/i.test(v.lang));
   if (!voice) { $("speech-status").textContent = "No local English voice is ready. Try again in a moment, or read this short step. We don’t send your practice to a voice service."; return; }
   window.speechSynthesis.cancel();
-  const speech = new SpeechSynthesisUtterance(currentLesson().steps[instructionIndex]);
+  const speech = new SpeechSynthesisUtterance(quickSteps[currentLesson().id][instructionIndex][0]);
   speech.voice = voice; speech.rate = .85;
   speech.onerror = event => {
     if (event.error === "canceled" || event.error === "interrupted") return;
@@ -858,6 +914,112 @@ async function recordVideo(celebration = null) {
   }
 }
 
+const tips = { t: 0, total: 0, playing: false, last: 0, raf: 0, chapter: -1, cube: new Cube(), renderer: null, recorder: null };
+function buildTips() {
+  let time = 0;
+  tipChapters.forEach(chapter => {
+    chapter.list = moves(chapter.moves); chapter.speed = chapter.speed || 800; chapter.intro = 1400;
+    chapter.start = time; chapter.length = chapter.intro + chapter.list.length * chapter.speed + (chapter.hold || 1300);
+    time += chapter.length;
+  });
+  tips.total = time;
+  tips.renderer = new Renderer($("tips-canvas"), tips.cube);
+  tips.renderer.zoom = .62;
+  $("tips-progress").max = String(time);
+  $("tips-chapters").replaceChildren(...tipChapters.map((chapter, index) => {
+    const button = document.createElement("button"); button.className = "tips-chip";
+    button.textContent = `${index + 1}. ${chapter.title}`;
+    button.addEventListener("click", () => { tips.t = chapter.start; drawTips(); if (!tips.playing) playTips(); });
+    return button;
+  }));
+}
+function drawTips() {
+  const index = Math.max(0, tipChapters.findIndex(c => tips.t < c.start + c.length));
+  const chapter = tipChapters[index], local = tips.t - chapter.start, r = tips.renderer;
+  tips.cube.reset(true); r.animation = null; r.net = chapter.view === "net";
+  if (!r.net) { r.yaw = -.58 + (chapter.spin ? Math.sin(local / 650) * .75 : 0); r.pitch = .48; }
+  let label = "";
+  const moveTime = local - chapter.intro;
+  if (moveTime > 0) {
+    const done = Math.min(chapter.list.length, Math.floor(moveTime / chapter.speed));
+    tips.cube.apply(chapter.list.slice(0, done));
+    if (done < chapter.list.length) {
+      const move = chapter.list[done], parsed = CubeEngine.parse(move), f = Math.min(1, (moveTime - done * chapter.speed) / (chapter.speed * .7));
+      if (!r.net) r.animation = { axis: parsed.axis, layer: parsed.layer, angle: parsed.angle * f * f * (3 - 2 * f) };
+      else if (f >= 1) tips.cube.turn(move);
+      label = displayMove(move);
+    }
+  }
+  r.caption = chapter.caption; r.draw();
+  const ctx = $("tips-canvas").getContext("2d"), badge = `💡 ${index + 1}. ${chapter.title}`;
+  ctx.font = "700 26px sans-serif"; ctx.textAlign = "left";
+  const badgeWidth = typeof ctx.measureText === "function" ? ctx.measureText(badge).width + 30 : 70 + chapter.title.length * 15;
+  ctx.fillStyle = "#6c4cf5"; ctx.fillRect(24, 22, badgeWidth, 52);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(badge, 39, 57);
+  if (local < chapter.intro) { ctx.fillStyle = "#ff5d73"; ctx.textAlign = "right"; ctx.font = "800 40px sans-serif"; ctx.fillText(`Tip ${index + 1} ✨`, 936, 64); }
+  if (label) { ctx.fillStyle = "#ffc83d"; ctx.fillRect(810, 22, 126, 76); ctx.fillStyle = "#2b2d5c"; ctx.textAlign = "center"; ctx.font = "800 46px sans-serif"; ctx.fillText(label, 873, 76); }
+  $("tips-progress").value = String(Math.round(tips.t));
+  if (index !== tips.chapter) {
+    tips.chapter = index;
+    $("tips-caption").textContent = `💡 ${chapter.caption}`;
+    $("tips-chapter").textContent = `Tip ${index + 1} of ${tipChapters.length}`;
+    [...$("tips-chapters").children].forEach((chip, i) => chip.setAttribute("aria-current", String(i === index)));
+  }
+}
+function tipsTick(now) {
+  if (!tips.playing) return;
+  tips.t += Math.min(now - tips.last, 100); tips.last = now;
+  if (tips.t >= tips.total) {
+    tips.t = tips.total - 1; drawTips(); pauseTips();
+    $("tips-chapter").textContent = "The end! 🎉 Press Play to watch again.";
+    if (tips.recorder && tips.recorder.state === "recording") tips.recorder.stop();
+    return;
+  }
+  drawTips(); tips.raf = requestAnimationFrame(tipsTick);
+}
+function playTips() {
+  if (tips.t >= tips.total - 1) tips.t = 0;
+  tips.playing = true; tips.last = performance.now();
+  $("tips-play").textContent = "⏸ Pause"; $("tips-big-play").hidden = true;
+  tips.raf = requestAnimationFrame(tipsTick);
+}
+function pauseTips() {
+  tips.playing = false; cancelAnimationFrame(tips.raf);
+  $("tips-play").textContent = "▶ Play"; $("tips-big-play").hidden = false;
+}
+function recordTips() {
+  const mime = videoMime();
+  if (!mime || typeof $("tips-canvas").captureStream !== "function") { $("tips-record-status").textContent = "Saving videos needs a recent Chrome or Edge. You can still watch here!"; return; }
+  if (recording || practiceRecording) { toast("Finish your current recording first."); return; }
+  const chunks = [], stream = $("tips-canvas").captureStream(30);
+  let failed = false;
+  try {
+    tips.recorder = new MediaRecorder(stream, { mimeType: mime });
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop());
+    console.error("Tips recording couldn’t start:", error);
+    $("tips-record-status").textContent = `Recording couldn’t start: ${error.message}.`; return;
+  }
+  tips.recorder.addEventListener("dataavailable", event => { if (event.data.size) chunks.push(event.data); });
+  tips.recorder.addEventListener("error", () => { failed = true; console.error("Tips recorder failed."); tips.recorder.stop(); });
+  tips.recorder.addEventListener("stop", () => {
+    stream.getTracks().forEach(track => track.stop());
+    recording = false; tips.recorder = null; $("tips-record").disabled = false; updateControlState();
+    if (failed) { $("tips-record-status").textContent = "Saving stopped (the tab was hidden or the recorder failed). Try again with this tab open."; return; }
+    try {
+      showSavedVideo(new Blob(chunks, { type: mime }), "Tips & tricks video", "rodney-luca-tips-and-tricks.webm");
+      $("tips-record-status").textContent = "Saved! Scroll down to play or download it. ⬇";
+    } catch (error) {
+      console.error("Tips video couldn’t be saved:", error);
+      $("tips-record-status").textContent = `The video couldn’t be saved: ${error.message}.`;
+    }
+  }, { once: true });
+  recording = true; $("tips-record").disabled = true; updateControlState();
+  $("tips-record-status").textContent = `Recording the whole video (about ${Math.round(tips.total / 1000)} seconds). Keep this tab open!`;
+  tips.recorder.start(); tips.t = 0; drawTips(); playTips();
+  tips.abortRecording = () => { failed = true; if (tips.recorder && tips.recorder.state === "recording") tips.recorder.stop(); };
+}
+
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
 $("beginner-path").addEventListener("click", () => setPath("beginner"));
 $("advanced-path").addEventListener("click", () => setPath("advanced"));
@@ -879,7 +1041,10 @@ function watchMissionDemo() {
 }
 $("resume-journey").addEventListener("click", resumeJourney);
 $("hero-start").addEventListener("click", resumeJourney);
-$("hero-watch").addEventListener("click", watchMissionDemo);
+$("hero-watch").addEventListener("click", () => {
+  setView("videos", false); tips.t = 0; drawTips(); playTips();
+  $("tips-canvas").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "center" });
+});
 $("mystery-quest").addEventListener("click", () => {
   const choices = mysteryCandidates(path, progress.adventures);
   openAdventure(choices[Math.floor(Math.random() * choices.length)]);
@@ -897,8 +1062,13 @@ $("export-milestone").addEventListener("click", () => {
 $("mission-video").addEventListener("click", watchMissionDemo);
 $("quick-guide").addEventListener("click", () => { visualMode = true; renderInstruction(); });
 $("full-guide").addEventListener("click", () => { visualMode = false; renderInstruction(); });
-$("previous-step").addEventListener("click", () => { if (instructionIndex > 0) { instructionIndex--; renderInstruction(); } });
-$("next-step").addEventListener("click", () => { if (instructionIndex < currentLesson().steps.length - 1) { instructionIndex++; renderInstruction(); } });
+$("previous-step").addEventListener("click", () => { if (instructionIndex > 0) { instructionIndex--; renderInstruction(); showStep(); } });
+$("next-step").addEventListener("click", () => { if (instructionIndex < quickSteps[currentLesson().id].length - 1) { instructionIndex++; renderInstruction(); showStep(); } });
+$("show-step").addEventListener("click", () => showStep());
+$("tips-play").addEventListener("click", () => tips.playing ? pauseTips() : playTips());
+$("tips-big-play").addEventListener("click", playTips);
+$("tips-progress").addEventListener("input", () => { tips.t = Number($("tips-progress").value); drawTips(); });
+$("tips-record").addEventListener("click", recordTips);
 $("speak-step").addEventListener("click", speakInstruction);
 $("record-practice").addEventListener("click", recordPractice);
 $("stop-practice-recording").addEventListener("click", stopPracticeRecording);
@@ -950,6 +1120,8 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) return;
   if (playing) { stopDemo(); $("demo-status").textContent = "Paused while you were away. Press Play to continue."; }
   if (practiceRecording) stopPracticeRecording();
+  if (tips.recorder && tips.abortRecording) tips.abortRecording();
+  if (tips.playing) pauseTips();
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 });
 window.addEventListener("pagehide", () => {
@@ -958,5 +1130,6 @@ window.addEventListener("pagehide", () => {
   clearTimeout(practiceRecordingTimer);
 });
 $("hero-cartoon").innerHTML = cartoonMarkup(worlds.beginner[0]);
+buildTips(); drawTips();
 renderAdventures(); renderLesson();
 if (storageWarning) toast(storageWarning);
